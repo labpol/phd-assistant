@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin — PhD Research Assistant</title>
+<style>
+:root {
+  --bg:         #080e1a;
+  --surface:    #0f1929;
+  --surface2:   #162035;
+  --border:     #1e2d4a;
+  --accent:     #6366f1;
+  --accent2:    #8b5cf6;
+  --green:      #10b981;
+  --amber:      #f59e0b;
+  --red:        #ef4444;
+  --text:       #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim:   #94a3b8;
+  --radius:     10px;
+  --shadow:     0 4px 24px rgba(0,0,0,.45);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; line-height: 1.6;
+}
+
+/* ── Header ── */
+header {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #0a1020, #0e1a30);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px);
+}
+.logo { font-size: 18px; font-weight: 700; }
+.logo span { color: var(--accent); }
+.back-link {
+  font-size: 13px; color: var(--text-muted); text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.back-link:hover { color: var(--accent); }
+
+/* ── Layout ── */
+main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; }
+h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+
+/* ── KPI cards ── */
+.kpi-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 22px; flex: 1; min-width: 160px;
+}
+.kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+.kpi-val   { font-size: 26px; font-weight: 800; color: var(--text); }
+.kpi-sub   { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── Controls ── */
+.controls {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--border); background: var(--surface2);
+  color: var(--text-muted); transition: all .15s; font-family: inherit;
+}
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+.refresh-btn {
+  padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
+  color: var(--text-dim); transition: all .15s; font-family: inherit;
+  display: flex; align-items: center; gap: 6px; margin-left: auto;
+}
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.search-box {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 13px;
+  padding: 7px 12px; font-family: inherit; width: 220px;
+}
+.search-box:focus { outline: none; border-color: var(--accent); }
+
+/* ── Table ── */
+.table-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 11px 16px; font-size: 11px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .07em; text-align: left;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+thead th:hover { color: var(--accent); }
+thead th.sorted { color: var(--accent); }
+thead th .sort-arrow { margin-left: 4px; opacity: .6; }
+
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 11px 16px; font-size: 13px; color: var(--text-dim); vertical-align: middle; }
+
+.query-cell { color: var(--text); font-weight: 500; max-width: 340px; }
+.query-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.query-text:hover { white-space: normal; }
+
+/* Action badge */
+.action-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: .03em;
+}
+.action-search    { background: rgba(99,102,241,.15); color: #818cf8; }
+.action-summarize { background: rgba(16,185,129,.13); color: #34d399; }
+.action-report    { background: rgba(245,158,11,.13); color: #fbbf24; }
+
+/* Token pill */
+.tok-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.18);
+  border-radius: 6px; padding: 2px 8px; font-size: 11px; color: var(--accent2);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.count-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(99,102,241,.15); color: var(--accent);
+  border-radius: 6px; padding: 2px 10px; font-size: 13px; font-weight: 700;
+  min-width: 34px;
+}
+
+/* ── Popularity bar ── */
+.pop-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.pop-bar { height: 5px; background: var(--border); border-radius: 3px; flex: 1; overflow: hidden; min-width: 60px; }
+.pop-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+/* ── Spinner ── */
+.spinner {
+  display: inline-block; width: 18px; height: 18px;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state { text-align: center; padding: 52px; color: var(--text-muted); font-size: 14px; }
+.empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  header { padding: 12px 16px; }
+  main   { padding: 18px 12px 60px; }
+  .kpi-val { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Ph<span>D</span> Admin</div>
+  <a href="/" class="back-link">← Retour à l'application</a>
+</header>
+
+<main>
+  <h1>Tableau de bord</h1>
+  <p class="page-sub">Historique des requêtes et consommation de tokens</p>
+
+  <!-- KPI cards -->
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi-card">
+      <div class="kpi-label">Requêtes totales</div>
+      <div class="kpi-val" id="kpiTotal">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tokens entrée (total)</div>
+      <div class="kpi-val" id="kpiIn">—</div>
+      <div class="kpi-sub">tous les appels Claude</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tokens sortie (total)</div>
+      <div class="kpi-val" id="kpiOut">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tokens totaux</div>
+      <div class="kpi-val" id="kpiTot">—</div>
+      <div class="kpi-sub" id="kpiCost">— USD estimé</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="tab-btn active" id="tabPop"  onclick="switchTab('popularity')">📊 Par popularité</button>
+    <button class="tab-btn"        id="tabDate" onclick="switchTab('date')">🕒 Par date</button>
+    <input type="text" class="search-box" id="searchBox" placeholder="Filtrer les requêtes…" oninput="filterRows()">
+    <button class="refresh-btn" onclick="loadData()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap" id="tableWrap">
+    <div class="empty-state"><div class="icon"><span class="spinner"></span></div><br>Chargement…</div>
+  </div>
+</main>
+
+<script>
+let currentSort = 'popularity';
+let allRows     = [];
+let sortCol     = null;
+let sortDir     = 1;
+
+async function loadData() {
+  document.getElementById('tableWrap').innerHTML =
+    '<div class="empty-state"><div class="icon"><span class="spinner"></span></div><br>Chargement…</div>';
+
+  try {
+    const res  = await fetch(`/api/admin/queries?sort=${currentSort}&limit=500`);
+    const data = await res.json();
+
+    // Update KPIs
+    const t = data.totals || {};
+    const totalIn  = t.total_input_tokens  || 0;
+    const totalOut = t.total_output_tokens || 0;
+    const totalTok = totalIn + totalOut;
+    // Rough cost estimate (Sonnet + Opus mix — approximate)
+    const costUSD  = (totalIn * 3 + totalOut * 15) / 1_000_000;
+
+    document.getElementById('kpiTotal').textContent = (t.total_requests || 0).toLocaleString('fr-FR');
+    document.getElementById('kpiIn').textContent    = totalIn.toLocaleString('fr-FR');
+    document.getElementById('kpiOut').textContent   = totalOut.toLocaleString('fr-FR');
+    document.getElementById('kpiTot').textContent   = totalTok.toLocaleString('fr-FR');
+    document.getElementById('kpiCost').textContent  = `≈ $${costUSD.toFixed(4)} USD`;
+
+    allRows = data.rows || [];
+    renderTable(allRows);
+  } catch (e) {
+    document.getElementById('tableWrap').innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><br>Erreur: ${e.message}</div>`;
+  }
+}
+
+function switchTab(mode) {
+  currentSort = mode;
+  document.getElementById('tabPop').classList.toggle('active',  mode === 'popularity');
+  document.getElementById('tabDate').classList.toggle('active', mode === 'date');
+  sortCol = null; sortDir = 1;
+  loadData();
+}
+
+function filterRows() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const filtered = q ? allRows.filter(r => (r.query || '').toLowerCase().includes(q)) : allRows;
+  renderTable(filtered);
+}
+
+/* ── Popularity table ── */
+function renderPopularityTable(rows) {
+  const maxCount = Math.max(...rows.map(r => r.count || 1), 1);
+
+  const headers = [
+    { key: 'count',               label: 'Occurrences' },
+    { key: 'query',               label: 'Requête' },
+    { key: 'total_input_tokens',  label: 'Tokens entrée' },
+    { key: 'total_output_tokens', label: 'Tokens sortie' },
+    { key: 'total_papers',        label: 'Papers' },
+    { key: 'last_seen',           label: 'Dernière vue' },
+    { key: 'first_seen',          label: 'Première vue' },
+  ];
+
+  const thead = headers.map(h => {
+    const isSorted = sortCol === h.key;
+    const arrow    = isSorted ? (sortDir === 1 ? ' ↓' : ' ↑') : '';
+    return `<th class="${isSorted ? 'sorted' : ''}" onclick="sortTable('${h.key}')">
+      ${h.label}<span class="sort-arrow">${arrow}</span>
+    </th>`;
+  }).join('');
+
+  const tbody = rows.map(r => {
+    const totalTok = ((r.total_input_tokens || 0) + (r.total_output_tokens || 0)).toLocaleString('fr-FR');
+    const pct      = Math.round((r.count / maxCount) * 100);
+    return `<tr>
+      <td>
+        <div class="pop-bar-wrap">
+          <span class="count-badge">${r.count}</span>
+          <div class="pop-bar"><div class="pop-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      </td>
+      <td class="query-cell"><span class="query-text" title="${escHtml(r.query)}">${escHtml(r.query)}</span></td>
+      <td>${r.total_input_tokens  ? `<span class="tok-pill">↑ ${(r.total_input_tokens).toLocaleString('fr-FR')}</span>`  : '<span style="color:var(--text-muted)">—</span>'}</td>
+      <td>${r.total_output_tokens ? `<span class="tok-pill">↓ ${(r.total_output_tokens).toLocaleString('fr-FR')}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+      <td style="color:var(--text)">${r.total_papers || 0}</td>
+      <td style="font-variant-numeric:tabular-nums">${fmtDate(r.last_seen)}</td>
+      <td style="font-variant-numeric:tabular-nums;color:var(--text-muted)">${fmtDate(r.first_seen)}</td>
+    </tr>`;
+  }).join('');
+
+  return `<table>
+    <thead><tr>${thead}</tr></thead>
+    <tbody>${tbody || '<tr><td colspan="7"><div class="empty-state"><div class="icon">🔍</div>Aucune requête trouvée</div></td></tr>'}</tbody>
+  </table>`;
+}
+
+/* ── Date table ── */
+function renderDateTable(rows) {
+  const headers = [
+    { key: 'timestamp',     label: 'Date / Heure' },
+    { key: 'query',         label: 'Requête' },
+    { key: 'action',        label: 'Action' },
+    { key: 'input_tokens',  label: 'Tokens entrée' },
+    { key: 'output_tokens', label: 'Tokens sortie' },
+    { key: 'n_papers',      label: 'Papers' },
+  ];
+
+  const thead = headers.map(h => {
+    const isSorted = sortCol === h.key;
+    const arrow    = isSorted ? (sortDir === 1 ? ' ↓' : ' ↑') : '';
+    return `<th class="${isSorted ? 'sorted' : ''}" onclick="sortTable('${h.key}')">
+      ${h.label}<span class="sort-arrow">${arrow}</span>
+    </th>`;
+  }).join('');
+
+  const tbody = rows.map(r => `<tr>
+    <td style="font-variant-numeric:tabular-nums;white-space:nowrap">${fmtDate(r.timestamp, true)}</td>
+    <td class="query-cell"><span class="query-text" title="${escHtml(r.query)}">${escHtml(r.query)}</span></td>
+    <td><span class="action-badge action-${r.action}">${r.action}</span></td>
+    <td>${r.input_tokens  ? `<span class="tok-pill">↑ ${r.input_tokens.toLocaleString('fr-FR')}</span>`  : '<span style="color:var(--text-muted)">—</span>'}</td>
+    <td>${r.output_tokens ? `<span class="tok-pill">↓ ${r.output_tokens.toLocaleString('fr-FR')}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+    <td style="color:var(--text)">${r.n_papers || 0}</td>
+  </tr>`).join('');
+
+  return `<table>
+    <thead><tr>${thead}</tr></thead>
+    <tbody>${tbody || '<tr><td colspan="6"><div class="empty-state"><div class="icon">🔍</div>Aucune requête trouvée</div></td></tr>'}</tbody>
+  </table>`;
+}
+
+function renderTable(rows) {
+  const html = currentSort === 'date'
+    ? renderDateTable(rows)
+    : renderPopularityTable(rows);
+  document.getElementById('tableWrap').innerHTML = html;
+}
+
+/* ── Client-side sort ── */
+function sortTable(col) {
+  if (sortCol === col) {
+    sortDir = sortDir === 1 ? -1 : 1;
+  } else {
+    sortCol = col;
+    sortDir = 1;
+  }
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const rows = q ? allRows.filter(r => (r.query || '').toLowerCase().includes(q)) : [...allRows];
+  rows.sort((a, b) => {
+    const av = a[col] ?? '';
+    const bv = b[col] ?? '';
+    if (typeof av === 'number') return sortDir * (av - bv);
+    return sortDir * String(av).localeCompare(String(bv));
+  });
+  renderTable(rows);
+}
+
+/* ── Utilities ── */
+function fmtDate(iso, withTime = false) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  const date = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  if (!withTime) return date;
+  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return `${date} ${time}`;
+}
+
+function escHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Initial load
+loadData();
+// Auto-refresh every 30s
+setInterval(loadData, 30_000);
+</script>
+</body>
+</html>
